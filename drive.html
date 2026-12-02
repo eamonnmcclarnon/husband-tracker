@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Driver Beacon • Drive Home Tracker</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body class="driver-body">
+    <main class="driver-container">
+      <header class="drv-header">
+        <div>
+          <h1>🚗 Driver Beacon</h1>
+          <span class="drv-pill" id="room-info">Demo</span>
+        </div>
+        <span class="drv-pill" id="wake-pill">Screen Awake: OFF</span>
+      </header>
+
+      <div class="drv-banner" id="secure-warning" hidden>
+        <strong>HTTPS required on phones:</strong> Mobile browsers block GPS when loaded over plain
+        <code>http://</code> (except <code>localhost</code>). Host on GitHub Pages, Cloudflare Pages,
+        Netlify, or Firebase Hosting for HTTPS before using this on your phone.
+      </div>
+
+      <div class="drv-error" id="drv-error" hidden></div>
+
+      <section class="drv-card">
+        <div class="drv-status" id="driver-status-label">Ready to share location</div>
+        <button type="button" class="btn-giant" id="toggle-drive-btn">Start Driving Home</button>
+
+        <div class="drv-action-row">
+          <button type="button" class="btn-dark" id="arrived-btn">🏠 I'm Home (Arrived)</button>
+          <button type="button" class="btn-dark" id="sim-btn">Simulate Drive (Seoul)</button>
+        </div>
+      </section>
+
+      <section class="drv-card">
+        <div class="drv-stats">
+          <div class="drv-stat-box">
+            <div class="label">Speed</div>
+            <div class="val" id="drv-speed">0 km/h</div>
+          </div>
+          <div class="drv-stat-box">
+            <div class="label">GPS Accuracy</div>
+            <div class="val" id="drv-accuracy">—</div>
+          </div>
+          <div class="drv-stat-box">
+            <div class="label">Last Sent</div>
+            <div class="val" id="drv-sent">—</div>
+          </div>
+          <div class="drv-stat-box">
+            <div class="label">To Home</div>
+            <div class="val" id="drv-home-dist">—</div>
+          </div>
+        </div>
+        <div style="margin-top: 10px; font-size: 0.78rem; color: #94a3b8;">
+          Coords: <span id="drv-coords">—</span>
+        </div>
+      </section>
+
+      <section class="drv-card">
+        <div class="quick-chips">
+          <button type="button" class="quick-chip" data-note="Leaving work now">Leaving work</button>
+          <button type="button" class="quick-chip" data-note="Stuck in traffic">Heavy traffic</button>
+          <button type="button" class="quick-chip" data-note="Quick stop on the way">Quick stop</button>
+          <button type="button" class="quick-chip" data-note="Almost home!">Almost home</button>
+        </div>
+        <div class="note-row">
+          <input id="note-input" type="text" placeholder="Optional note for your wife..." />
+          <button type="button" class="btn-dark" id="save-note-btn">Send</button>
+        </div>
+      </section>
+
+      <section class="drv-card">
+        <div class="drv-action-row" style="margin-top: 0;">
+          <button type="button" class="btn-dark" id="copy-viewer-link">Copy Wife Link</button>
+          <a class="btn-dark" id="viewer-link" href="index.html">Open Viewer Map →</a>
+        </div>
+        <p style="margin: 10px 0 0; font-size: 0.78rem; color: #94a3b8; line-height: 1.4;">
+          Tip: Keep this page open on screen while driving (mount your phone on the dash). Screen Wake
+          Lock tries to keep the display awake so GPS stays active.
+        </p>
+      </section>
+    </main>
+
+    <script src="config.js"></script>
+    <script type="module" src="js/driver.js"></script>
+  </body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Drive Home Tracker</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="viewer-shell">
+      <div id="map" aria-label="Live location map"></div>
+
+      <div class="top-overlay">
+        <div class="top-bar">
+          <div class="top-title-group">
+            <h1 id="driver-title">Husband's Drive</h1>
+            <span class="pill-meta" id="backend-pill">Demo</span>
+          </div>
+          <div class="top-actions">
+            <span class="pill-meta" id="battery-pill" hidden>🔋 100%</span>
+            <button type="button" class="btn btn-icon" id="settings-btn" title="Settings & API Keys">
+              ⚙️ Setup
+            </button>
+          </div>
+        </div>
+
+        <div class="provider-bar" id="provider-bar" aria-label="Map provider switcher"></div>
+
+        <div class="floating-alert" id="map-alert" hidden></div>
+      </div>
+
+      <section class="bottom-hud" aria-label="Drive status">
+        <div class="hud-header">
+          <span class="status-badge waiting" id="status-badge">Waiting for drive</span>
+          <span class="metric-sub" id="updated-sub">Waiting</span>
+        </div>
+
+        <p class="hud-note" id="note-text">No live location received yet.</p>
+
+        <div class="hud-metrics">
+          <div class="metric-box">
+            <div class="metric-label">Speed</div>
+            <div class="metric-value" id="speed-val">—</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label" id="eta-label">Accuracy</div>
+            <div class="metric-value" id="eta-val">—</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Updated</div>
+            <div class="metric-value" id="updated-val">—</div>
+          </div>
+        </div>
+
+        <div class="hud-controls">
+          <button type="button" class="btn active" id="follow-btn">Following</button>
+          <button type="button" class="btn" id="center-btn">Center</button>
+          <button type="button" class="btn" id="fit-btn">Fit Route</button>
+          <a class="btn" id="driver-link" href="drive.html">Driver Page →</a>
+        </div>
+      </section>
+    </div>
+
+    <!-- Settings & API Keys Modal -->
+    <div class="modal-backdrop" id="settings-modal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="modal-header">
+          <h2 id="settings-title">Tracker Setup & Map Keys</h2>
+          <button type="button" class="btn btn-icon" id="close-settings-btn">✕</button>
+        </div>
+
+        <form id="settings-form">
+          <div class="field-grid">
+            <div class="field">
+              <label for="cfg-backend">Realtime Backend</label>
+              <select id="cfg-backend" name="backend">
+                <option value="demo">Demo (Same browser tabs)</option>
+                <option value="supabase">Supabase (Static + Realtime)</option>
+                <option value="firebase">Firebase Realtime DB</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cfg-room">Private Room Code</label>
+              <input id="cfg-room" name="roomCode" type="text" placeholder="my-drive-home" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cfg-name">Driver Name</label>
+            <input id="cfg-name" name="driverName" type="text" placeholder="Husband" />
+          </div>
+
+          <div class="form-section" id="supabase-fields" hidden>
+            <h3>Supabase Credentials</h3>
+            <div class="field">
+              <label for="cfg-sb-url">Project URL</label>
+              <input id="cfg-sb-url" name="supabaseUrl" type="url" placeholder="https://xxxx.supabase.co" />
+            </div>
+            <div class="field">
+              <label for="cfg-sb-key">Anon Public Key</label>
+              <input id="cfg-sb-key" name="supabaseAnonKey" type="text" placeholder="eyJhbGciOi..." />
+            </div>
+          </div>
+
+          <div class="form-section" id="firebase-fields" hidden>
+            <h3>Firebase Realtime Database</h3>
+            <div class="field">
+              <label for="cfg-fb-db">Database URL</label>
+              <input id="cfg-fb-db" name="firebaseDatabaseURL" type="url" placeholder="https://your-app-default-rtdb.asia-southeast1.firebasedatabase.app" />
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="cfg-fb-key">API Key</label>
+                <input id="cfg-fb-key" name="firebaseApiKey" type="text" />
+              </div>
+              <div class="field">
+                <label for="cfg-fb-pid">Project ID</label>
+                <input id="cfg-fb-pid" name="firebaseProjectId" type="text" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Home Destination (Optional ETA)</h3>
+            <label class="checkbox-row">
+              <input type="checkbox" name="homeEnabled" />
+              Show Home pin, distance, and rough ETA
+            </label>
+            <div class="field-grid">
+              <div class="field">
+                <label for="cfg-home-label">Label</label>
+                <input id="cfg-home-label" name="homeLabel" type="text" placeholder="Home" />
+              </div>
+              <div class="field">
+                <label for="cfg-home-lat">Latitude</label>
+                <input id="cfg-home-lat" name="homeLat" type="number" step="any" placeholder="37.5547" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="cfg-home-lng">Longitude</label>
+              <input id="cfg-home-lng" name="homeLng" type="number" step="any" placeholder="126.9707" />
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Map Provider Keys (Saved locally in this browser)</h3>
+            <div class="field">
+              <label for="cfg-google-key">Google Maps API Key</label>
+              <input id="cfg-google-key" name="googleApiKey" type="text" placeholder="AIza..." />
+            </div>
+            <div class="field">
+              <label for="cfg-kakao-key">Kakao Developers JavaScript Key</label>
+              <input id="cfg-kakao-key" name="kakaoAppKey" type="text" placeholder="Kakao JS appkey" />
+            </div>
+            <div class="field">
+              <label for="cfg-naver-key">Naver Cloud Maps Client ID (ncpKeyId)</label>
+              <input id="cfg-naver-key" name="naverClientId" type="text" placeholder="NCP Client ID" />
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn" id="reset-settings-btn">Reset to config.js</button>
+            <button type="submit" class="btn btn-primary">Save & Reload</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      crossorigin=""
+    ></script>
+    <script src="config.js"></script>
+    <script type="module" src="js/viewer.js"></script>
+  </body>
+</html>
