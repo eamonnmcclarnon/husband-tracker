@@ -24,8 +24,8 @@ window.APP_CONFIG = {
   home: {
     enabled: false,
     label: 'Home',
-    lat: 130.025000,
-    lng: 206.975000,
+    lat: 37.550036,
+    lng: 126.967401,
     arrivalRadiusMeters: 50,
   },
 
